@@ -6,7 +6,7 @@ Dvacetisekundová 3D animace sleduje jeden úbor pampelišky od kvetení po odle
 
 https://github.com/user-attachments/assets/a52baeaa-fcf2-4ea3-a71e-d48666340d78
 
-[Otevřít přehrávač na samostatné stránce](../../issues/1) · [Stáhnout originální MP4 ve Full HD](../../releases/download/v3.1/Pampeliska-se-zvukem.mp4)
+[Otevřít přehrávač na samostatné stránce](https://github.com/lukasersil/pampeliska-casosber/issues/1) · [Stáhnout originální MP4 ve Full HD](https://github.com/lukasersil/pampeliska-casosber/releases/download/v3.1/Pampeliska-se-zvukem.mp4)
 
 ## Vykreslení
 
