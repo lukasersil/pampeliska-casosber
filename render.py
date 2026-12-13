@@ -5,53 +5,17 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import wave
 
-import numpy as np
-from scene import build
+from scene import build, RELEASE
+from soundtrack import wind_sound
 
 HERE = Path(__file__).resolve().parent
 FPS, DURATION = 24, 20
 
 
-def wind_sound(path):
-    rate = 48_000
-    n = rate * DURATION
-    gen = np.random.default_rng(405)
-    t = np.arange(n)/rate
-    freq = np.fft.rfftfreq(n, 1/rate)
-
-    def band(lo, hi, slope=1.):
-        noise = np.fft.rfft(gen.normal(size=n))
-        shape = (freq / np.maximum(lo, freq))**2 / (1+(freq/hi)**(2*slope))
-        s = np.fft.irfft(noise * shape, n)
-        return s / max(s.std(), 1e-12)
-
-    def breeze(a,b):
-        u=np.clip((t-a)/(b-a),0,1)
-        return u*u*(3-2*u)
-    gust = breeze(14.72,15.88)*(1-breeze(16.7,19.60))
-    air = .64+.16*np.sin(t*1.45)+.09*np.sin(t*2.12+.4)
-    near = np.exp(-((t-3.1)/.89)**2)*.29+np.exp(-((t-9.8)/1.9)**2)*.25+gust
-    low,mid=band(44,226,1.5),band(245,960,1.5)
-    bed = .016*low*(air+.75*gust)+.011*mid*(.43*air+near)
-    fade=breeze(0,.45)*(1-breeze(19.35,20))
-    channels=[]
-    # Fine, intermittent high-frequency friction of grass accompanies the wind envelope.
-    for channel in range(2):
-        patter=np.interp(t,np.linspace(0,DURATION,235),gen.uniform(.15,1.0,235))
-        rustle=band(1200,5200,2.)
-        s=bed+.012*band(60,420,1.4)*(.45+.6*gust)+rustle*(.0028+.020*near)*patter
-        channels.append(s*fade)
-    stereo=np.column_stack(channels)
-    with wave.open(str(path),'wb') as stream:
-        stream.setnchannels(2);stream.setsampwidth(2);stream.setframerate(rate)
-        stream.writeframes((np.clip(stereo,-1,1)*32767).astype('<i2').tobytes())
-
-
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('--output',type=Path,default=Path('Pampeliska-v3.mp4'))
+    ap.add_argument('--output',type=Path,default=Path('Pampeliska-se-zvukem.mp4'))
     ap.add_argument('--width',type=int,default=1920,help='16:9 width, divisible by 32')
     ap.add_argument('--samples',type=int,default=48,help='physical lens samples per frame')
     ap.add_argument('--cache',type=Path,help='optional directory for geometry and intermediate files')
@@ -74,7 +38,7 @@ def main():
         subprocess.run(['clang++','-std=c++17','-O2','-fobjc-arc','-framework','Metal',
                         '-framework','Foundation',str(HERE/'renderer.mm'),'-o',str(exe)],check=True)
         wav=cache/'meadow.wav'
-        wind_sound(wav)
+        wind_sound(wav, DURATION, RELEASE)
         with tempfile.TemporaryDirectory(prefix='.pampeliska-',dir=args.output.parent) as staging:
             target=Path(staging)/'film.mp4'
             cmd=[str(exe),str(cache),str(HERE/'optics.metal'),str(width),str(height),
