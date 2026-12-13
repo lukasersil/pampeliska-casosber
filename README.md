@@ -1,0 +1,26 @@
+# Pampeliška a první poryv větru
+
+Dvacetisekundová 3D animace sleduje jeden úbor pampelišky od kvetení po odlet nažky. Scéna, pohyb kamery i zvuk větru vznikají lokálně z kódu.
+
+## Vykreslení
+
+Na Macu s Apple Silicon potřebuješ Python 3 s NumPy, kompilátor Apple clang++ z Command Line Tools a FFmpeg s enkodéry libx264 a AAC. Na vykreslení si nech alespoň 3 GB volného místa. V rozbalené složce spusť tento příkaz.
+
+```sh
+python3 render.py --output Pampeliska-v3.mp4
+```
+
+Výchozí export má 1920 × 1080 pixelů, 24 snímků za sekundu a stereofonní zvuk. Pro rychlejší kontrolu pohybu stačí menší obraz a méně vzorků objektivu.
+
+```sh
+python3 render.py --width 960 --samples 8 --output nahled.mp4
+```
+
+## Úpravy scény
+
+- V souboru `anthesis.py` třída `Corollas` určuje délku, zakřivení, kroucení a barvu jednotlivých kvítků. Ohyb postupuje od báze ke špičce. Třída `Involucre` vytváří dvě různě dlouhé řady zelených listenů. Jejich pohyb postupně omezuje prostor uvnitř úboru.
+- Kolem 7,5 s se mezi zaschlými kvítky objevují první světlé špičky. Odhalené konce vláken se začnou ohýbat do stran, zatímco jejich báze ještě svírají zelené listeny. Zaschlé korunky se skládají dovnitř. Malý chomáček zachycený na okraji se nakloní a sklouzne.
+- V souboru `scene.py` řídí `seed_growth` dozrávání nažek, `folded_pappus` rozevírání jejich chmýru a `hero_matrix` dráhu jedné odlétající nažky. Okamžik jejího uvolnění určuje `RELEASE`. Funkce `camera` po celou proměnu drží úbor v záběru a k rozvinutému chmýří se plynule přiblíží. Časy jsou v sekundách a délky v centimetrech.
+- `renderer.mm` přenáší geometrii jednotlivých fází na grafickou kartu. `optics.metal` počítá prosvítání tkání, stíny ve štěrbinách, odlesky vláken a hloubku ostrosti. `render.py` vytvoří šum větru, vykreslí snímky a spojí je do MP4.
+
+Pro výtvarnou kontrolu tvaru odkvetlého úboru, vyčnívajících zaschlých korunek a počátečního sevření chmýru posloužila fotografická série. Obrazová data filmu vytváří renderer. [Fotografická sekvence na Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Loewenzahn_Taraxacum_officinale.jpg)
