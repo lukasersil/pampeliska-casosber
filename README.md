@@ -1,6 +1,12 @@
 # Pampeliška a první poryv větru
 
-Dvacetisekundová 3D animace sleduje jeden úbor pampelišky od kvetení po odlet nažky. Scéna, pohyb kamery i zvuk větru vznikají lokálně z kódu.
+Dvacetisekundová 3D animace sleduje jeden úbor pampelišky od kvetení po odlet nažky. Obraz i zvuk vznikly lokálně z kódu napsaného v Codexu.
+
+## Přehrát video
+
+https://github.com/user-attachments/assets/a52baeaa-fcf2-4ea3-a71e-d48666340d78
+
+[Otevřít přehrávač na samostatné stránce](../../issues/1) · [Stáhnout originální MP4 ve Full HD](../../releases/download/v3.1/Pampeliska-se-zvukem.mp4)
 
 ## Vykreslení
 
